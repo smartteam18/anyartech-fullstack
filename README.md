@@ -48,7 +48,7 @@ Git (opsional, untuk clone)
 
 ## 1. **Clone Repository**
    ```bash
-   git clone https://github.com/yourusername/anyartech-fullstack.git
+   git clone https://github.com/smartteam18/anyartech-fullstack.git
    cd anyartech-fullstack
 
    ## ⚙️ Konfigurasi Environment
