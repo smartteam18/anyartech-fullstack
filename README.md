@@ -1,35 +1,26 @@
 🏗️ Arsitektur Sistem
-┌─────────────────────────────────────────────────────────────┐
-│ React Frontend (SPA) │
-│ Port: 3000 │
-└─────────────────────────────────────────────────────────────┘
-│
-▼
-┌─────────────────────────────────────────────────────────────┐
-│ Nginx API Gateway │
-│ Port: 80 │
-└─────────────────────────────────────────────────────────────┘
-│
-┌─────────────────────┼─────────────────────┐
-▼ ▼ ▼
-┌───────────────┐ ┌───────────────┐ ┌───────────────┐
-│ Auth Service │ │Employee Service│ │Purchasing Svc │
-│ Port: 8001 │ │ Port: 8002 │ │ Port: 8003 │
-│ (Laravel) │ │ (Laravel) │ │ (Laravel) │
-└───────┬───────┘ └───────┬───────┘ └───────┬───────┘
-│ │ │
-▼ ▼ ▼
-┌───────────────┐ ┌───────────────┐ ┌───────────────┐
-│ MySQL │ │ MySQL │ │ MySQL │
-│ db_auth │ │ db_hrm │ │db_purchasing │
-│ Port: 3306 │ │ Port: 3307 │ │ Port: 3308 │
-└───────────────┘ └───────────────┘ └───────────────┘
-│
-▼
-┌───────────────┐
-│ Redis │
-│ Port: 6379 │
-└───────────────┘
+
+**Komponen Aplikasi:**
+
+| Komponen | Port | Teknologi | Keterangan |
+|----------|------|-----------|------------|
+| Frontend | 3000 | React.js + Vite | Single Page Application |
+| API Gateway | 80 | Nginx | Reverse Proxy |
+| Auth Service | 8001 | Laravel 10 | JWT Authentication, RBAC |
+| Employee Service | 8002 | Laravel 10 | HRIS - Karyawan, Cabang, Jabatan |
+| Purchasing Service | 8003 | Laravel 11 | Vendor, Item, Purchase Order |
+| Database Auth | 3306 | MySQL 8.0 | db_auth |
+| Database Employee | 3307 | MySQL 8.0 | db_hrm |
+| Database Purchasing | 3308 | MySQL 8.0 | db_purchasing |
+| Cache | 6379 | Redis | Caching (Bonus) |
+
+**Komunikasi Antar Service:**
+- Employee Service → Auth Service (Validasi JWT)
+- Purchasing Service → Auth Service (Validasi JWT)
+- Purchasing Service → Employee Service (Ambil daftar cabang aktif)
+- Frontend → Auth Service (Login, logout, refresh token)
+- Frontend → Employee Service (CRUD karyawan, cabang, jabatan)
+- Frontend → Purchasing Service (CRUD vendor, item, PO)
 
 📦 Teknologi
 
