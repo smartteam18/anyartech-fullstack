@@ -1,0 +1,250 @@
+services:
+
+  # MySQL Auth Service
+  mysql-auth:
+    image: mysql:8.0
+    container_name: mysql-auth
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: db_auth
+      MYSQL_USER: auth_user
+      MYSQL_PASSWORD: auth_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-auth-data:/var/lib/mysql
+    networks:
+      - anyartech-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      timeout: 20s
+      retries: 10
+      interval: 10s
+
+  # MySQL Employee Service
+  mysql-employee:
+    image: mysql:8.0
+    container_name: mysql-employee
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: db_hrm
+      MYSQL_USER: employee_user
+      MYSQL_PASSWORD: employee_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-employee-data:/var/lib/mysql
+    networks:
+      - anyartech-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      timeout: 20s
+      retries: 10
+      interval: 10s
+
+  # MySQL Purchasing Service
+  mysql-purchasing:
+    image: mysql:8.0
+    container_name: mysql-purchasing
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: db_purchasing
+      MYSQL_USER: purchasing_user
+      MYSQL_PASSWORD: purchasing_password
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql-purchasing-data:/var/lib/mysql
+    networks:
+      - anyartech-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      timeout: 20s
+      retries: 10
+      interval: 10s
+
+  # Redis for Caching
+  redis:
+    image: redis:alpine
+    container_name: redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - anyartech-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      timeout: 10s
+      retries: 5
+      interval: 10s
+
+  # Auth Service
+  auth-service:
+    build:
+      context: ./auth-service
+      dockerfile: Dockerfile
+    container_name: auth-service
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      APP_ENV: local
+      APP_DEBUG: true
+      APP_URL: http://localhost:8001
+      DB_CONNECTION: mysql
+      DB_HOST: mysql-auth
+      DB_PORT: 3306
+      DB_DATABASE: db_auth
+      DB_USERNAME: auth_user
+      DB_PASSWORD: auth_password
+      JWT_SECRET: e91bXYIveGBXB4uqEt6SnQx5vXR7YJ0qMIoQJYNOvkKtGUeyA5oBPoeH84BBzn5O
+      JWT_TTL: 60
+      JWT_REFRESH_TTL: 20160
+      CORS_ALLOWED_ORIGINS: http://localhost,http://localhost:3000,http://localhost:8001
+    depends_on:
+      mysql-auth:
+        condition: service_healthy
+    networks:
+      - anyartech-network
+    command: >
+      sh -c "php artisan migrate --force &&
+             php artisan db:seed --force &&
+             php artisan serve --host=0.0.0.0 --port=8001"
+
+  # Employee Service
+  employee-service:
+    build:
+      context: ./employee-service
+      dockerfile: Dockerfile
+    container_name: employee-service
+    restart: unless-stopped
+    ports:
+      - "8002:8002"
+    environment:
+      APP_ENV: local
+      APP_DEBUG: true
+      APP_URL: http://localhost:8002
+      DB_CONNECTION: mysql
+      DB_HOST: mysql-employee
+      DB_PORT: 3306
+      DB_DATABASE: db_hrm
+      DB_USERNAME: employee_user
+      DB_PASSWORD: employee_password
+      AUTH_SERVICE_URL: http://auth-service:8001
+      CORS_ALLOWED_ORIGINS: http://localhost,http://localhost:3000,http://localhost:8002
+    depends_on:
+      mysql-employee:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+    networks:
+      - anyartech-network
+    command: >
+      sh -c "php artisan migrate --force &&
+             php artisan db:seed --force &&
+             php artisan serve --host=0.0.0.0 --port=8002"
+
+  # Purchasing Service
+  purchasing-service:
+    build:
+      context: ./purchasing-service
+      dockerfile: Dockerfile
+    container_name: purchasing-service
+    restart: unless-stopped
+    ports:
+      - "8003:8003"
+    environment:
+      APP_ENV: local
+      APP_DEBUG: true
+      APP_URL: http://localhost:8003
+      DB_CONNECTION: mysql
+      DB_HOST: mysql-purchasing
+      DB_PORT: 3306
+      DB_DATABASE: db_purchasing
+      DB_USERNAME: purchasing_user
+      DB_PASSWORD: purchasing_password
+      AUTH_SERVICE_URL: http://auth-service:8001
+      EMPLOYEE_SERVICE_URL: http://employee-service:8002
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: null
+      REDIS_CLIENT: predis
+      CACHE_STORE: redis
+      CORS_ALLOWED_ORIGINS: http://localhost,http://localhost:3000,http://localhost:8003
+    depends_on:
+      mysql-purchasing:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+      employee-service:
+        condition: service_started
+      redis:
+        condition: service_healthy
+    networks:
+      - anyartech-network
+    command: >
+      sh -c "php artisan migrate --force &&
+             php artisan db:seed --force &&
+             php artisan serve --host=0.0.0.0 --port=8003"
+
+  # Frontend (Development)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      VITE_AUTH_SERVICE_URL: /api/auth
+      VITE_EMPLOYEE_SERVICE_URL: /api/employee
+      VITE_PURCHASING_SERVICE_URL: /api/purchasing
+      VITE_API_URL: /api
+      CHOKIDAR_USEPOLLING: true
+      CHOKIDAR_INTERVAL: 100
+      WDS_SOCKET_PORT: 3000
+      WDS_SOCKET_HOST: localhost
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    stdin_open: true
+    tty: true
+    depends_on:
+      - auth-service
+      - employee-service
+      - purchasing-service
+    networks:
+      - anyartech-network
+
+  # Nginx API Gateway
+  nginx-gateway:
+    image: nginx:alpine
+    container_name: nginx-gateway
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./frontend/dist:/usr/share/nginx/html:ro
+    depends_on:
+      - auth-service
+      - employee-service
+      - purchasing-service
+    networks:
+      - anyartech-network
+
+networks:
+  anyartech-network:
+    driver: bridge
+
+volumes:
+  mysql-auth-data:
+  mysql-employee-data:
+  mysql-purchasing-data:
+  redis-data:
