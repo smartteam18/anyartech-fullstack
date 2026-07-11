@@ -51,6 +51,16 @@ Git (opsional, untuk clone)
    git clone https://github.com/yourusername/anyartech-fullstack.git
    cd anyartech-fullstack
 
+   ## ⚙️ Konfigurasi Environment
+
+  **Copy file `.env.example` menjadi `.env`** di setiap service:
+   ```bash
+   copy .env.example .env
+   copy auth-service\.env.example auth-service\.env
+   copy employee-service\.env.example employee-service\.env
+   copy purchasing-service\.env.example purchasing-service\.env
+   copy frontend\.env.example frontend\.env
+
 ## 2. Jalankan Aplikasi
 
 ⚡ **CUKUP SATU PERINTAH!**
@@ -67,15 +77,6 @@ Jalankan perintah berikut untuk memastikan semua service sudah aktif:
 
 ```bash
 docker-compose ps
-
-## ⚙️ Konfigurasi Environment
-
-**Copy file `.env.example` menjadi `.env`** di setiap service:
-   ```bash
-   cp auth-service/.env.example auth-service/.env
-   cp employee-service/.env.example employee-service/.env
-   cp purchasing-service/.env.example purchasing-service/.env
-   cp frontend/.env.example frontend/.env
 
 Contoh output:
 
