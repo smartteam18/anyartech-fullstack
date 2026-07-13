@@ -384,10 +384,10 @@ docker-compose exec employee-service php artisan test --filter=test_can_create_e
 
 | **Bonus**                          | **Status**              | **Poin** |
 |------------------------------------|-------------------------|----------|
-| Redis Caching untuk `GET /branches` | ✅ SELESAI              | +5       |
-| Generate PDF Dokumen PO             | ✅ SELESAI              | +5       |
-| Unit Test / Integration Test        | ✅ SELESAI (15 tests)   | +5       |
-| gRPC antar Service                  | ❌ Belum                | 0        |
+| Redis Caching untuk `GET /branches` | ✅ SELESAI              |        |
+| Generate PDF Dokumen PO             | ✅ SELESAI              |        |
+| Unit Test / Integration Test        | ✅ SELESAI (15 tests)   |        |
+| gRPC antar Service                  | ❌ Belum                |         |
 
 
 
