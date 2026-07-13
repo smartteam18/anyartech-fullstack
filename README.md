@@ -6,8 +6,8 @@
 |----------|------|-----------|------------|
 | Frontend | 3000 | React.js + Vite | Single Page Application |
 | API Gateway | 80 | Nginx | Reverse Proxy |
-| Auth Service | 8001 | Laravel 10 | JWT Authentication, RBAC |
-| Employee Service | 8002 | Laravel 10 | HRIS - Karyawan, Cabang, Jabatan |
+| Auth Service | 8001 | Laravel 11 | JWT Authentication, RBAC |
+| Employee Service | 8002 | Laravel 11 | HRIS - Karyawan, Cabang, Jabatan |
 | Purchasing Service | 8003 | Laravel 11 | Vendor, Item, Purchase Order |
 | Database Auth | 3306 | MySQL 8.0 | db_auth |
 | Database Employee | 3307 | MySQL 8.0 | db_hrm |
