@@ -26,7 +26,7 @@
 
 | **Layer**           | **Teknologi**                              |
 |----------------------|--------------------------------------------|
-| Backend              | Laravel 10/11 (PHP 8.2)                    |
+| Backend              | Laravel 11 (PHP 8.2)                    |
 | Frontend             | React.js + Vite                            |
 | Database             | MySQL 8.0                                  |
 | Cache                | Redis                                      |
@@ -213,13 +213,13 @@ anyartech-fullstack/
 ├── .env.example                 # Environment variables template
 ├── .gitignore                   # File yang diabaikan Git
 ├── README.md                    # Dokumentasi ini
-├── auth-service/                # Auth Service (Laravel 10)
+├── auth-service/                # Auth Service (Laravel 11)
 │   ├── Dockerfile
 │   ├── .env.example
 │   ├── app/
 │   ├── routes/
 │   └── database/
-├── employee-service/            # Employee Service (Laravel 10)
+├── employee-service/            # Employee Service (Laravel 11)
 │   ├── Dockerfile
 │   ├── .env.example
 │   ├── app/
@@ -252,7 +252,7 @@ Aplikasi ini memiliki beberapa fitur bonus yang menambah nilai lebih:
 
 ---
 
-### 1. ✅ Redis Caching untuk `GET /branches` (+5 poin)
+### 1. ✅ Redis Caching untuk `GET /branches`
 
 **Deskripsi:**
 Data cabang dari Employee Service di-cache di Redis untuk mengurangi beban request dan meningkatkan performa.
@@ -279,7 +279,7 @@ docker-compose exec redis redis-cli get "branches_active"
 docker-compose logs purchasing-service | grep "Redis"
 
 
-## 2. ✅ Generate PDF Dokumen PO (+5 poin)
+## 2. ✅ Generate PDF Dokumen PO
 
 Deskripsi:
 Purchase Order dapat diunduh dalam format PDF dengan layout profesional.
@@ -322,7 +322,7 @@ Klik tombol Download PDF
 
 File PDF akan otomatis terunduh
 
-### 3. ✅ Unit Test & Integration Test (+5 poin)
+### 3. ✅ Unit Test & Integration Test
 
 **Deskripsi:**
 Aplikasi dilengkapi dengan unit test dan integration test untuk memastikan kualitas dan stabilitas kode.
